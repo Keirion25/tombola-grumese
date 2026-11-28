@@ -1,4 +1,4 @@
-<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tombolone – Tombola Grumese</title>
+<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tombolone – Tombola Grumese</title><link rel="manifest" href="manifest-tombolone.webmanifest"><meta name="theme-color" content="#B75D3B"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Tombola">
 <link href="https://fonts.googleapis.com/css2?family=Lora:wght@500;700&family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css">
 <style>
 header{display:flex;gap:12px;align-items:center;padding:16px 24px;flex-wrap:wrap}header h1{flex:1;font-size:30px}
@@ -14,7 +14,7 @@ main{display:grid;grid-template-columns:300px 1fr;gap:20px;padding:0 24px}@media
 </style></head><body>
 <div id="setup" class="k" style="max-width:420px;margin:15vh auto;text-align:center;display:flex;flex-direction:column;gap:12px"><h1>Tombolone</h1><p class="t2">Crea una nuova serata: comparirà il codice per i giocatori.</p><button id="crea" class="p">Crea una nuova Tavolata</button></div>
 <div id="game" hidden>
-<header><h1>Tombola Grumese</h1><button id="cd" data-a="qr" class="s" title="Mostra codice e QR"></button><button data-a="new">Nuova partita</button><button data-a="close">Achieut la partit</button><button data-a="set">Impostazioni</button></header>
+<header><h1>Tombola Grumese</h1><button id="cd" data-a="qr" class="s" title="Mostra codice e QR"></button><button data-a="new">Nuova partita</button><button data-a="close">Achieut la partit</button><button id="fs" data-a="fs">Schermo intero</button><button data-a="set">Impostazioni</button></header>
 <main><section id="est" class="pn"></section><section id="tab" class="pn"></section></main>
 <footer id="prem" class="k"></footer>
 <aside id="dr"></aside><button id="tg" data-a="tg" aria-label="Mostra o nascondi i giocatori">‹</button>
@@ -48,7 +48,7 @@ const A={
 start:()=>update(R(G()),{phase:"playing"}),draw,tg:()=>{$("#dr").classList.toggle("open");$("#tg").textContent=$("#dr").classList.contains("open")?"›":"‹"},
 add:()=>{const n=$("#pn").value.trim(),m=$("#pm");if(!n){m.textContent="Scrivi il nome del giocatore.";$("#pn").focus();return}
 set(R(P("p"+Date.now().toString(36)+rnd(99))),{name:n,type:"paper",n:Math.max(1,+$("#pc").value||1)}).then(()=>{$("#pn").value="";$("#pc").value=1}).catch(e=>{m.textContent="Errore: "+e.message})},
-edit:b=>edit(b.dataset.u),set:settings,x:()=>$("#dlg").close(),x2:()=>$("#qr").close(),
+edit:b=>edit(b.dataset.u),set:settings,fs:()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.()},x:()=>$("#dlg").close(),x2:()=>$("#qr").close(),
 th:b=>{localStorage.setItem("tg:theme",b.dataset.v);applyTheme();settings()},
 "n+":b=>{const v=+$("#nn").textContent+1;$("#nn").textContent=v;update(R(P(b.dataset.u)),{n:v})},
 "n-":b=>{const v=Math.max(0,+$("#nn").textContent-1);$("#nn").textContent=v;update(R(P(b.dataset.u)),{n:v})},
@@ -57,6 +57,8 @@ qr:()=>{const q=qrcode(0,"M");q.addData(url());q.make();const d=$("#qr");d.inner
 new:async()=>{if(!confirm("Iniziare una nuova partita? Restano i giocatori e le cartelle con la stellina."))return;const up={g:{phase:"lobby",n:(S.g.n||1)+1,price:S.g.price||0}};
 for(const[u,p]of Object.entries(S.players||{}))if(p.type!="paper"){const k=arr(p.cards).filter(c=>c.s);up[`players/${u}/cards`]=k.length?k:null}await update(R("rooms/"+room),up)},
 close:async()=>{if(!confirm("Chiudere la serata? Tutti i giocatori verranno scollegati."))return;await update(R("rooms/"+room),{closed:true});localStorage.removeItem("tg:host");location.reload()}};
+if(!document.documentElement.requestFullscreen)$("#fs").hidden=true;
+document.addEventListener("fullscreenchange",()=>$("#fs").textContent=document.fullscreenElement?"Esci da schermo intero":"Schermo intero");
 document.onclick=e=>{const b=e.target.closest("[data-a]");if(b)A[b.dataset.a]?.(b)};
 document.addEventListener("change",e=>{const t=e.target;if(t.id=="pr")update(R(G()),{price:Math.max(0,+t.value||0)});if(t.id=="en"&&t.value.trim())update(R(P(t.dataset.u)),{name:t.value.trim()});
 if(t.classList.contains("pp")){const v=[...document.querySelectorAll(".pp")].map(x=>Math.max(0,+x.value||0)),s=v.reduce((a,b)=>a+b,0);$("#ps").textContent=s==100?"Totale 100%: salvato.":"Il totale è "+s+"%: deve fare 100 per essere salvato.";if(s==100)update(R("rooms/"+room),{cfg:{perc:v}})}});

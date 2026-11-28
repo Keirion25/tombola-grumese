@@ -35,3 +35,5 @@ export function money(S){const nc=Object.values(S.players||{}).reduce((a,p)=>a+(
 export const share=(S,i)=>{const n=Object.keys(S.g?.prizes?.[i]?.w||{}).length;return n?Math.floor(money(S).tot[i]*100/n)/100:0};
 export const prizeTxt=(S,i)=>{const w=S.g?.prizes?.[i]?.w;if(!w)return"Libero";const n=Object.keys(w).length;return"Assegnato a "+esc(names(S,i))+" · "+eur(share(S,i))+(n>1?" a testa":"")};
 export const applyTheme=()=>{const t=localStorage.getItem("tg:theme");document.documentElement.dataset.theme=t&&t!="auto"?t:""};applyTheme();
+if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+let wl;const lock=async()=>{try{wl=await navigator.wakeLock?.request("screen")}catch{}};lock();document.addEventListener("visibilitychange",()=>{if(!document.hidden)lock()});
