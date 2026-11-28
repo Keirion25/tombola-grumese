@@ -1,0 +1,37 @@
+import{initializeApp}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import*as D from"https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
+const app=initializeApp({apiKey:"AIzaSyBAnLM5XWROVjtUsFkhBnmjffsbq6DnDOY",authDomain:"tombola-grumese-6863a.firebaseapp.com",databaseURL:"https://tombola-grumese-6863a-default-rtdb.europe-west1.firebasedatabase.app",projectId:"tombola-grumese-6863a",storageBucket:"tombola-grumese-6863a.firebasestorage.app",messagingSenderId:"855610976108",appId:"1:855610976108:web:faee9d77b6288a2c66b549"});
+const db=D.getDatabase(app);
+export const R=p=>D.ref(db,p),{set,update,onValue,get,onDisconnect}=D;
+export const $=s=>document.querySelector(s),rnd=n=>Math.floor(Math.random()*n);
+export const arr=x=>Array.isArray(x)?x.filter(v=>v!=null):Object.values(x||{});
+export const PREMI=["Ambo","Terna","Quaterna","Cinquina","Tombola"],BADGE=["2","3","4","5","★"];
+export const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+export const parse=s=>s.split(",").map(Number);
+export const code=()=>{const a="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";return Array.from({length:5},()=>a[rnd(a.length)]).join("")};
+export function genCard(){for(;;){const k=Array(9).fill(1);for(let r=6;r;){const c=rnd(9);if(k[c]<3){k[c]++;r--}}
+const pos=k.map(n=>[0,1,2].sort(()=>Math.random()-.5).slice(0,n).sort());const rc=[0,0,0];pos.forEach(s=>s.forEach(r=>rc[r]++));if(rc.some(x=>x!=5))continue;
+const a=Array(27).fill(0);pos.forEach((s,c)=>{const lo=c?c*10:1,hi=c==8?90:c*10+9,p=[];while(p.length<s.length){const n=lo+rnd(hi-lo+1);if(!p.includes(n))p.push(n)}p.sort((x,y)=>x-y);s.forEach((r,i)=>a[r*9+c]=p[i])});return a.join(",")}}
+export const rc=(card,dr)=>{const a=parse(card);return[0,1,2].map(r=>a.slice(r*9,r*9+9).filter(n=>n&&dr.has(n)).length)};
+export const cardHtml=(c,dr,last)=>'<div class="g9">'+parse(c).map(n=>!n?'<i></i>':`<i class="${n==last?"u":dr.has(n)?"m":"n"}">${n}</i>`).join("")+"</div>";
+export const av=n=>{let h=0;for(const c of n)h=(h*31+c.charCodeAt(0))%360;return`<span class="av" style="background:hsl(${h} 35% 38%)">${esc(n[0]||"?").toUpperCase()}</span>`};
+export const names=(S,i)=>Object.keys(S.g?.prizes?.[i]?.w||{}).map(u=>S.players?.[u]?.name||"?").join(", ");
+export const SIM=("Abbòtta-péchere|Gonfia pecore;Bersalliere|Il bersagliere;Acedduzze|Uccellino;Quatt fef / Quatte fefe|Quattro fave;Barbaner|Barbanera;Babbònne|Bisnonna;Bettiglie|Bottiglia;Brav a Vetucce|Bravo Vituccio!;Cazzapète|Lo spaccapietre;Cacaridde|Cuccaridde / grumolo;"+
+"La long|La persona alta;Cannidde|Molletta di canna;Cazzedepurche|Cazzo di porco;Chjazz'è ppizze|Piazza e pezzo;Cacafógghje|Caca-fogli;La cózz'affetescèute|La cozza imputridita;Canzerrótte|Il piccolo canarino;Fazzech'èje|Faccio io;U grid|Il grillo;Tavtid|Uomo che costruì una bara con delle assi per risparmiare;"+
+"Spónda-cécero|Spunta-cece;U firre-de-pète|Il ferro per potare le viti;U fachèine|Il facchino;La gaiétta serrèie|La bigoncia segata;Fògghja-dòlge|Foglia dolce;La gaddina scescète|La gallina disordinata;U ghèzze|Il maschio della gazza;Pegnatidde|Pignatello;U precèine|Il pulcino;Trénda-sólde|Trenta soldi;"+
+"La tracchère|La pettegola;Criellocc|Significato da verificare;La ruèine|La rovina;La bbèlla-Marì|La bella Maria;La móneca-fescèute|La monaca scappata;Parchetidde|Parchitello;La bbèllacòse|La bella cosa;U baróne scéme|Il barone scemo;Sedrèigamagazzèine|Svuota-magazzini;Stanga une|Stangone;"+
+"Bravétte|Bravetto / spaccone;La lacèrte|La lucertola;Mandèise|Mi hai inteso;Uat uat|Quatto quatto;Massérpéppe|Massaro Peppe;U-assassèine|L'assassino;Mò-chjòve|Ora piove;Mò-m'accigghe|Ora mi uccido;Mò-mengazze|Ora mi incazzo;Mò-mi-rumme|Ora me li rompi (da verificare);"+
+"Mangia gaddèine|Mangia galline;U mbèise|L'impiccato;Massèr cepòdde|Massaro cipolla;Mòre-vécchje|Muore vecchio;U nasaùne|Il nasone;U nigghje|Il nibbio;Nzaccasande|Insacca-santi;Pagghja-pagghje|Paglia-paglia;Pannétte|Pannello;U prévete spegghjéte|Il prete spogliato;"+
+"U pessule|Peschiole (piccole pesche acerbe);Pisciapertédde|Piscia-portelle;Precenédde|Pulcinella;La bbèlla-ròse|La bella Rosa;Racceppudde|Grappolino;Ròbba-bbèlle|Roba bella;Sajétte|Saetta;Scalléitde|Bollente;Schedasce|Scudiscia;Scarnasciùle|Scarnaggiuolo (tipo di fico);"+
+"Sénza-chéule|Senza culo;Spighétte|Spighette;Teperusse|Tepperuse (tuppo rosso);Travagghjuele|Travagliuolo;U bbiùcche|Il biòccolo, persona misantropa;Treddicchjue|Tordicchiolo;Tritucche|Tri-tocco;Tretòlle|Tritòlo;La caccà|Balbuziente;U varrèile|Il barile;"+
+"U strasceddàune|La lunga e grossa stecca;Seketazze|Sputazza;U sòreche|Il sorcio / topo;La societé|La società;Sciacquétte|Sciacquetta;U squarciàune|Lo squarcione / fanfarone;Mariavèrgene|Maria Vergine!;Zippe-zippe|Rametto-rametto;Zappòdde|Zappina;U gattàune|Il gattone").split(";").map(x=>x.split("|"));
+
+const RG=["#B75D3B","#7A774A","#C78E41","#36565B","#B75D3B"],IN=['<circle cx="11.5" cy="16" r="4.6" fill="#B75D3B"/><circle cx="20.5" cy="16" r="4.6" fill="#B75D3B"/>','<circle cx="16" cy="11" r="4.1" fill="#7A774A"/><circle cx="11.5" cy="19" r="4.1" fill="#7A774A"/><circle cx="20.5" cy="19" r="4.1" fill="#7A774A"/>','<circle cx="12" cy="12" r="3.8" fill="#C78E41"/><circle cx="20" cy="12" r="3.8" fill="#C78E41"/><circle cx="12" cy="20" r="3.8" fill="#C78E41"/><circle cx="20" cy="20" r="3.8" fill="#C78E41"/>','<path d="M16 6.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L16 21.4l-5.9 3.1 1.2-6.5-4.8-4.6 6.6-.9z" fill="#C78E41"/>','<path d="M11 8h10v4.5a5 5 0 01-10 0z" fill="#C78E41"/><path d="M11 9.5H8.8v2.2a2.8 2.8 0 002.8 2.8M21 9.5h2.2v2.2a2.8 2.8 0 01-2.8 2.8M16 17.5v4M12.5 23h7" fill="none" stroke="#C78E41" stroke-width="1.8" stroke-linecap="round"/>'];
+export const pIcon=(i,sz=26)=>`<svg width="${sz}" height="${sz}" viewBox="0 0 32 32" role="img" aria-label="${PREMI[i]}" style="flex:none"><title>${PREMI[i]}</title><circle cx="16" cy="16" r="14" fill="#F7EDE3" stroke="${RG[i]}" stroke-width="3"/>${IN[i]}</svg>`;
+export const badges=(S,u)=>'<span style="display:inline-flex;gap:3px">'+PREMI.map((_,i)=>S.g?.prizes?.[i]?.w?.[u]?pIcon(i):"").join("")+"</span>";
+export const DEF=[5,10,15,20,50],eur=x=>x.toFixed(2).replace(".",",")+" €";
+export const perc=S=>{const p=arr(S.cfg?.perc).map(Number);return p.length==5?p:DEF};
+export function money(S){const nc=Object.values(S.players||{}).reduce((a,p)=>a+(p.type=="paper"?+p.n||0:arr(p.cards).length),0),mp=(S.g?.price||0)*nc;return{nc,mp,tot:perc(S).map(x=>mp*x/100)}}
+export const share=(S,i)=>{const n=Object.keys(S.g?.prizes?.[i]?.w||{}).length;return n?Math.floor(money(S).tot[i]*100/n)/100:0};
+export const prizeTxt=(S,i)=>{const w=S.g?.prizes?.[i]?.w;if(!w)return"Libero";const n=Object.keys(w).length;return"Assegnato a "+esc(names(S,i))+" · "+eur(share(S,i))+(n>1?" a testa":"")};
+export const applyTheme=()=>{const t=localStorage.getItem("tg:theme");document.documentElement.dataset.theme=t&&t!="auto"?t:""};applyTheme();

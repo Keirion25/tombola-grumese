@@ -1,0 +1,40 @@
+<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tombola Grumese</title>
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@500;700&family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css"></head><body>
+<div id="join" class="k" style="max-width:380px;margin:10vh auto 0;display:flex;flex-direction:column;gap:12px"><h1>Tombola Grumese</h1><p class="t2">Inserisci il codice che vedi sulla TV e il tuo nickname. Se hai già giocato stasera, usa lo stesso nickname per rientrare.</p>
+<input id="cd" placeholder="Codice (es. A7B9X)" autocapitalize="characters" maxlength="5"><input id="nm" placeholder="Il tuo nickname" maxlength="20"><div id="er" style="color:#B75D3B"></div><button id="go" class="p">Entra</button></div>
+<div id="app" hidden><div class="top"><h1>Tombola Grumese</h1><span id="rc"></span></div><section id="view"></section>
+<nav id="nv"><button data-t="home">Home</button><button data-t="premi">Premi</button><button data-t="prof">Profilo</button></nav></div>
+<script type="module">
+import{R,set,update,onValue,get,onDisconnect,$,rnd,arr,PREMI,esc,genCard,cardHtml,pIcon,money,eur,share,prizeTxt,SIM}from"./common.js";
+const qs=new URLSearchParams(location.search);let room=(qs.get("c")||localStorage.getItem("tg:room")||"").toUpperCase(),uid=localStorage.getItem("tg:uid"),S=null,tab="home";
+$("#cd").value=room;const err=m=>$("#er").textContent=m;
+$("#go").onclick=async()=>{const c=$("#cd").value.trim().toUpperCase(),nm=$("#nm").value.trim();if(!c||!nm)return err("Inserisci codice e nickname");
+const s=await get(R("rooms/"+c));if(!s.exists()||s.val().closed)return err("Codice non valido o serata chiusa");
+const ex=Object.entries(s.val().players||{}).find(([u,p])=>p.type!="paper"&&p.name.toLowerCase()==nm.toLowerCase());
+uid=ex?ex[0]:"u"+Date.now().toString(36)+rnd(1000);room=c;if(!ex)await set(R(`rooms/${c}/players/${uid}`),{name:nm,type:"digital"});
+localStorage.setItem("tg:room",c);localStorage.setItem("tg:uid",uid);start()};
+if(room&&uid&&localStorage.getItem("tg:room")==room)start();
+function start(){$("#join").hidden=true;$("#app").hidden=false;$("#rc").textContent=room;
+onValue(R(".info/connected"),s=>{if(s.val()){const p=R(`rooms/${room}/players/${uid}/on`);set(p,true);onDisconnect(p).set(false)}});
+onValue(R("rooms/"+room),s=>{S=s.val();if(!S||S.closed||!S.players?.[uid]){localStorage.removeItem("tg:room");$("#nv").hidden=true;$("#view").innerHTML='<div class="k"><h2>La serata è finita</h2><p>Grazie per aver giocato! Per giocare ancora scansiona un nuovo codice.</p></div>';return}
+if(tab=="prof"&&document.activeElement.id=="pnm")return;render()})}
+function render(){const g=S.g,me=S.players[uid],dr=arr(g.drawn),ds=new Set(dr),last=dr.at(-1),cards=arr(me.cards),lobby=g.phase=="lobby";
+$("#nv").querySelectorAll("button").forEach(b=>b.classList.toggle("a",b.dataset.t==tab));let h="";
+if(tab=="home"){const sim=last?SIM[last-1]:null,mine=PREMI.map((p,i)=>g.prizes?.[i]?.w?.[uid]?p+" ("+eur(share(S,i))+")":"").filter(Boolean);
+if(!lobby)h+=`<div class="k hero"><div class="lb">Ultimo numero estratto</div><div class="big">${last||"—"}</div>${sim?`<div class="lora" style="font-size:22px">${esc(sim[0])}</div><div class="t2">${esc(sim[1])}</div>`:""}<div class="ch">${dr.slice(-6).reverse().map(n=>`<i>${n}</i>`).join("")}</div></div>`;
+if(mine.length)h+=`<div class="k" style="background:var(--la)"><b>Hai vinto: ${mine.join(", ")}!</b></div>`;
+if(g.phase=="ended")h+='<div class="k"><b>Tombola! Partita conclusa.</b></div>';
+h+=`<div class="lb" style="display:flex;justify-content:space-between;margin:8px 0 0"><span>Le mie cartelle</span><span>${cards.length}/6</span></div>`;
+h+=cards.map((c,i)=>`<div class="k" style="padding:0 12px 12px"><div class="row" style="border:0"><b style="flex:1">Cartella ${i+1}</b><button data-a="star" data-i="${i}" aria-label="Salva cartella" style="border:0;font-size:26px;padding:0 8px;color:#C78E41">${c.s?"★":"☆"}</button>${lobby?`<button data-a="del" data-i="${i}" aria-label="Elimina cartella" style="border:0;padding:0 8px">✕</button>`:""}</div>${cardHtml(c.c,ds,last)}</div>`).join("");
+if(lobby)h+=`<button class="p" data-a="add" ${cards.length>=6?"disabled":""}>+ Nuova cartella</button><p class="t2">Fino a 6 cartelle. Quando il Tombolone inizia la partita non se ne possono aggiungere altre. La stellina ★ tiene la cartella per la partita dopo.</p>`;
+else if(!cards.length)h+='<p class="t2">Non hai cartelle in questa partita: potrai sceglierle per la prossima.</p>'}
+if(tab=="premi"){const M=money(S);h+=`<h2>Premi</h2><div class="t2">Montepremi: ${eur(M.mp)}</div>`+PREMI.map((p,i)=>`<div class="row">${pIcon(i,30)}<div style="flex:1"><b>${p}</b> · ${eur(M.tot[i])}<div class="t2">${prizeTxt(S,i)}</div></div></div>`).join("")}
+if(tab=="prof")h+=`<h2>Profilo</h2><label class="lb">Nickname<input id="pnm" value="${esc(me.name)}"></label><p class="t2">Codice: ${room}</p>`;
+$("#view").innerHTML=h}
+document.onclick=e=>{const b=e.target.closest("button");if(!b||!S)return;if(b.dataset.t){tab=b.dataset.t;render();return}
+const a=b.dataset.a,i=+b.dataset.i,cards=arr(S.players[uid].cards).map(c=>({...c})),w=x=>set(R(`rooms/${room}/players/${uid}/cards`),x);
+if(a=="add"&&S.g.phase=="lobby"&&cards.length<6){const used=new Set(Object.values(S.players).flatMap(p=>arr(p.cards).map(c=>c.c)));let c;do c=genCard();while(used.has(c));w([...cards,{c,s:0}])}
+if(a=="del"&&S.g.phase=="lobby"){cards.splice(i,1);w(cards.length?cards:null)}
+if(a=="star"){cards[i].s=cards[i].s?0:1;w(cards)}};
+document.addEventListener("change",e=>{if(e.target.id=="pnm"&&e.target.value.trim())update(R(`rooms/${room}/players/${uid}`),{name:e.target.value.trim()})});
+</script></body></html>
