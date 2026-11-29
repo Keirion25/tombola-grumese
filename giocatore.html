@@ -5,7 +5,7 @@
 <div id="app" hidden><div class="top"><h1>Tombola Grumese</h1><span id="rc"></span></div><section id="view"></section>
 <nav id="nv"><button data-t="home">Home</button><button data-t="premi">Premi</button><button data-t="prof">Profilo</button></nav></div>
 <script type="module">
-import{R,set,update,onValue,get,onDisconnect,$,rnd,arr,PREMI,esc,genCard,cardHtml,pIcon,money,eur,share,prizeTxt,SIM}from"./common.js";
+import{R,set,update,onValue,get,onDisconnect,$,rnd,arr,PREMI,esc,genCard,cardHtml,parse,applyTheme,pIcon,money,eur,share,prizeTxt,SIM}from"./common.js";
 const qs=new URLSearchParams(location.search);let room=(qs.get("c")||localStorage.getItem("tg:room")||"").toUpperCase(),uid=localStorage.getItem("tg:uid"),S=null,tab="home";
 $("#cd").value=room;const err=m=>$("#er").textContent=m;
 $("#go").onclick=async()=>{const c=$("#cd").value.trim().toUpperCase(),nm=$("#nm").value.trim();if(!c||!nm)return err("Inserisci codice e nickname");
@@ -18,23 +18,28 @@ function start(){$("#join").hidden=true;$("#app").hidden=false;$("#rc").textCont
 onValue(R(".info/connected"),s=>{if(s.val()){const p=R(`rooms/${room}/players/${uid}/on`);set(p,true);onDisconnect(p).set(false)}});
 onValue(R("rooms/"+room),s=>{S=s.val();if(!S||S.closed||!S.players?.[uid]){localStorage.removeItem("tg:room");$("#nv").hidden=true;$("#view").innerHTML='<div class="k"><h2>La serata è finita</h2><p>Grazie per aver giocato! Per giocare ancora scansiona un nuovo codice.</p></div>';return}
 if(tab=="prof"&&document.activeElement.id=="pnm")return;render()})}
-function render(){const g=S.g,me=S.players[uid],dr=arr(g.drawn),ds=new Set(dr),last=dr.at(-1),cards=arr(me.cards),lobby=g.phase=="lobby";
+const cardMan=(i,c)=>{const k=new Set((c.k||"").split(",").filter(Boolean).map(Number));return'<div class="g9 man">'+parse(c.c).map(n=>!n?"<i></i>":`<i data-a="mk" data-i="${i}" data-n="${n}" class="${k.has(n)?"m":"n"}">${n}</i>`).join("")+"</div>"};
+function render(){const g=S.g,me=S.players[uid],dr=arr(g.drawn),ds=new Set(dr),last=dr.at(-1),cards=arr(me.cards),lobby=g.phase=="lobby",man=!!me.man;
 $("#nv").querySelectorAll("button").forEach(b=>b.classList.toggle("a",b.dataset.t==tab));let h="";
 if(tab=="home"){const sim=last?SIM[last-1]:null,mine=PREMI.map((p,i)=>g.prizes?.[i]?.w?.[uid]?p+" ("+eur(share(S,i))+")":"").filter(Boolean);
 if(!lobby)h+=`<div class="k hero"><div class="lb">Ultimo numero estratto</div><div class="big">${last||"—"}</div>${sim?`<div class="lora" style="font-size:22px">${esc(sim[0])}</div><div class="t2">${esc(sim[1])}</div>`:""}<div class="ch">${dr.slice(-6).reverse().map(n=>`<i>${n}</i>`).join("")}</div></div>`;
 if(mine.length)h+=`<div class="k" style="background:var(--la)"><b>Hai vinto: ${mine.join(", ")}!</b></div>`;
 if(g.phase=="ended")h+='<div class="k"><b>Tombola! Partita conclusa.</b></div>';
+if(lobby)h+=`<div class="k"><div class="lb">Segnatura dei numeri</div><div style="display:flex;gap:8px;margin-top:8px"><button data-a="mode" data-v="0" class="${man?"":"s"}">Automatica</button><button data-a="mode" data-v="1" class="${man?"s":""}">Manuale</button></div><p class="t2" style="margin:8px 0 0">${man?"Tocca tu i numeri sulla cartella quando vengono estratti. Le vincite le controlla comunque il sistema.":"Il sistema segna da solo i numeri estratti."}</p></div>`;else if(man)h+='<p class="t2" style="margin:0">Segnatura manuale: tocca un numero per segnarlo o toglierlo.</p>';
 h+=`<div class="lb" style="display:flex;justify-content:space-between;margin:8px 0 0"><span>Le mie cartelle</span><span>${cards.length}/6</span></div>`;
-h+=cards.map((c,i)=>`<div class="k" style="padding:0 12px 12px"><div class="row" style="border:0"><b style="flex:1">Cartella ${i+1}</b><button data-a="star" data-i="${i}" aria-label="Salva cartella" style="border:0;font-size:26px;padding:0 8px;color:#C78E41">${c.s?"★":"☆"}</button>${lobby?`<button data-a="del" data-i="${i}" aria-label="Elimina cartella" style="border:0;padding:0 8px">✕</button>`:""}</div>${cardHtml(c.c,ds,last)}</div>`).join("");
+h+=cards.map((c,i)=>`<div class="k" style="padding:0 12px 12px"><div class="row" style="border:0"><b style="flex:1">Cartella ${i+1}</b><button data-a="star" data-i="${i}" aria-label="Salva cartella" style="border:0;font-size:26px;padding:0 8px;color:#C78E41">${c.s?"★":"☆"}</button>${lobby?`<button data-a="del" data-i="${i}" aria-label="Elimina cartella" style="border:0;padding:0 8px">✕</button>`:""}</div>${man?cardMan(i,c):cardHtml(c.c,ds,last)}</div>`).join("");
 if(lobby)h+=`<button class="p" data-a="add" ${cards.length>=6?"disabled":""}>+ Nuova cartella</button><p class="t2">Fino a 6 cartelle. Quando il Tombolone inizia la partita non se ne possono aggiungere altre. La stellina ★ tiene la cartella per la partita dopo.</p>`;
 else if(!cards.length)h+='<p class="t2">Non hai cartelle in questa partita: potrai sceglierle per la prossima.</p>'}
 if(tab=="premi"){const M=money(S);h+=`<h2>Premi</h2><div class="t2">Montepremi: ${eur(M.mp)}</div>`+PREMI.map((p,i)=>`<div class="row">${pIcon(i,30)}<div style="flex:1"><b>${p}</b> · ${eur(M.tot[i])}<div class="t2">${prizeTxt(S,i)}</div></div></div>`).join("")}
-if(tab=="prof")h+=`<h2>Profilo</h2><label class="lb">Nickname<input id="pnm" value="${esc(me.name)}"></label><p class="t2">Codice: ${room}</p>`;
+if(tab=="prof")h+=`<h2>Profilo</h2><label class="lb">Nickname<input id="pnm" value="${esc(me.name)}"></label><div class="lb" style="margin-top:12px">Tema</div><div style="display:flex;gap:8px;flex-wrap:wrap">${[["auto","Automatico"],["light","Chiaro"],["dark","Scuro"]].map(([v,l])=>`<button data-a="th" data-v="${v}" class="${(localStorage.getItem("tg:theme")||"auto")==v?"s":""}">${l}</button>`).join("")}</div><p class="t2">Codice: ${room}</p>`;
 $("#view").innerHTML=h}
-document.onclick=e=>{const b=e.target.closest("button");if(!b||!S)return;if(b.dataset.t){tab=b.dataset.t;render();return}
+document.onclick=e=>{const b=e.target.closest("button,[data-a=mk]");if(!b||!S)return;if(b.dataset.t){tab=b.dataset.t;render();return}
 const a=b.dataset.a,i=+b.dataset.i,cards=arr(S.players[uid].cards).map(c=>({...c})),w=x=>set(R(`rooms/${room}/players/${uid}/cards`),x);
 if(a=="add"&&S.g.phase=="lobby"&&cards.length<6){const used=new Set(Object.values(S.players).flatMap(p=>arr(p.cards).map(c=>c.c)));let c;do c=genCard();while(used.has(c));w([...cards,{c,s:0}])}
 if(a=="del"&&S.g.phase=="lobby"){cards.splice(i,1);w(cards.length?cards:null)}
+if(a=="mode")update(R(`rooms/${room}/players/${uid}`),{man:+b.dataset.v});
+if(a=="th"){localStorage.setItem("tg:theme",b.dataset.v);applyTheme();render()}
+if(a=="mk"&&S.g.phase!="ended"){const n=+b.dataset.n,k=new Set((cards[i].k||"").split(",").filter(Boolean).map(Number));k.has(n)?k.delete(n):k.add(n);cards[i].k=[...k].join(",");w(cards)}
 if(a=="star"){cards[i].s=cards[i].s?0:1;w(cards)}};
 document.addEventListener("change",e=>{if(e.target.id=="pnm"&&e.target.value.trim())update(R(`rooms/${room}/players/${uid}`),{name:e.target.value.trim()})});
 </script></body></html>

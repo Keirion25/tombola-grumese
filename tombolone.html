@@ -55,7 +55,7 @@ th:b=>{localStorage.setItem("tg:theme",b.dataset.v);applyTheme();settings()},
 asg:b=>{const i=+$("#ep").value;update(R(G()+"/prizes/"+i+"/w"),{[b.dataset.u]:1});if(i==4)update(R(G()),{phase:"ended"});$("#dlg").close()},
 qr:()=>{const q=qrcode(0,"M");q.addData(url());q.make();const d=$("#qr");d.innerHTML=`<div style="text-align:center"><h2 style="font-size:40px;letter-spacing:4px">${room}</h2><div style="width:260px;margin:12px auto;background:#fff;padding:8px">${q.createSvgTag({cellSize:6,scalable:true})}</div><p class="t2">${esc(url())}</p><button data-a="x2">Chiudi</button></div>`;d.showModal()},
 new:async()=>{if(!confirm("Iniziare una nuova partita? Restano i giocatori e le cartelle con la stellina."))return;const up={g:{phase:"lobby",n:(S.g.n||1)+1,price:S.g.price||0}};
-for(const[u,p]of Object.entries(S.players||{}))if(p.type!="paper"){const k=arr(p.cards).filter(c=>c.s);up[`players/${u}/cards`]=k.length?k:null}await update(R("rooms/"+room),up)},
+for(const[u,p]of Object.entries(S.players||{}))if(p.type!="paper"){const k=arr(p.cards).filter(c=>c.s).map(c=>({c:c.c,s:1}));up[`players/${u}/cards`]=k.length?k:null}await update(R("rooms/"+room),up)},
 close:async()=>{if(!confirm("Chiudere la serata? Tutti i giocatori verranno scollegati."))return;await update(R("rooms/"+room),{closed:true});localStorage.removeItem("tg:host");location.reload()}};
 if(!document.documentElement.requestFullscreen)$("#fs").hidden=true;
 document.addEventListener("fullscreenchange",()=>$("#fs").textContent=document.fullscreenElement?"Esci da schermo intero":"Schermo intero");

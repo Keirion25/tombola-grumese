@@ -32,3 +32,4 @@ dialog::backdrop{background:#0008}
 .bar{height:8px;border-radius:4px;background:var(--s2)}.bar b{display:block;height:8px;border-radius:4px;background:var(--ok)}
 .lg{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--t2)}.lg span:before{content:"";display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:8px;vertical-align:-2px;background:var(--bg);border:1px solid var(--bd)}
 .lg .o:before{background:var(--ok);border-color:var(--ok)}.lg .u:before{background:var(--la);border:2px solid #C78E41}
+.g9.man i{height:44px;cursor:pointer}
