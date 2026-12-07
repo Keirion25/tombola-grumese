@@ -5,7 +5,7 @@
 <div id="app" hidden><div class="top"><h1>Tombola Grumese</h1><span id="rc"></span></div><section id="view"></section>
 <nav id="nv"><button data-t="home">Home</button><button data-t="premi">Premi</button><button data-t="prof">Profilo</button></nav></div>
 <script type="module">
-import{R,set,update,onValue,get,onDisconnect,$,rnd,arr,PREMI,esc,genCard,cardHtml,parse,applyTheme,pIcon,money,eur,share,prizeTxt,SIM}from"./common.js";
+import{R,set,update,onValue,get,onDisconnect,$,rnd,arr,PREMI,esc,genCard,cardHtml,parse,applyTheme,playBall,pIcon,money,eur,share,prizeTxt,SIM}from"./common.js";
 const qs=new URLSearchParams(location.search);let room=(qs.get("c")||localStorage.getItem("tg:room")||"").toUpperCase(),uid=localStorage.getItem("tg:uid"),S=null,tab="home";
 $("#cd").value=room;const err=m=>$("#er").textContent=m;
 $("#go").onclick=async()=>{const c=$("#cd").value.trim().toUpperCase(),nm=$("#nm").value.trim();if(!c||!nm)return err("Inserisci codice e nickname");
@@ -17,9 +17,12 @@ if(room&&uid&&localStorage.getItem("tg:room")==room)start();
 function start(){$("#join").hidden=true;$("#app").hidden=false;$("#rc").textContent=room;
 onValue(R(".info/connected"),s=>{if(s.val()){const p=R(`rooms/${room}/players/${uid}/on`);set(p,true);onDisconnect(p).set(false)}});
 onValue(R("rooms/"+room),s=>{S=s.val();if(!S||S.closed||!S.players?.[uid]){localStorage.removeItem("tg:room");$("#nv").hidden=true;$("#view").innerHTML='<div class="k"><h2>La serata è finita</h2><p>Grazie per aver giocato! Per giocare ancora scansiona un nuovo codice.</p></div>';return}
-if(tab=="prof"&&document.activeElement.id=="pnm")return;render()})}
+if(tab=="prof"&&document.activeElement.id=="pnm")return;snap()})}
+let Sd=null,busy=false;const calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
+function snap(){if(busy)return;const a=arr(Sd?.g?.drawn).length,b=arr(S.g.drawn).length;
+if(Sd&&!calm&&b==a+1&&S.g.phase!="lobby"){busy=true;playBall(arr(S.g.drawn).at(-1),()=>{busy=false;Sd=S;render()})}else{Sd=S;render()}}
 const cardMan=(i,c)=>{const k=new Set((c.k||"").split(",").filter(Boolean).map(Number));return'<div class="g9 man">'+parse(c.c).map(n=>!n?"<i></i>":`<i data-a="mk" data-i="${i}" data-n="${n}" class="${k.has(n)?"m":"n"}">${n}</i>`).join("")+"</div>"};
-function render(){const g=S.g,me=S.players[uid],dr=arr(g.drawn),ds=new Set(dr),last=dr.at(-1),cards=arr(me.cards),lobby=g.phase=="lobby",man=!!me.man;
+function render(){const S=Sd,g=S.g,me=S.players[uid],dr=arr(g.drawn),ds=new Set(dr),last=dr.at(-1),cards=arr(me.cards),lobby=g.phase=="lobby",man=!!me.man;
 $("#nv").querySelectorAll("button").forEach(b=>b.classList.toggle("a",b.dataset.t==tab));let h="";
 if(tab=="home"){const sim=last?SIM[last-1]:null,mine=PREMI.map((p,i)=>g.prizes?.[i]?.w?.[uid]?p+" ("+eur(share(S,i))+")":"").filter(Boolean);
 if(!lobby)h+=`<div class="k hero"><div class="lb">Ultimo numero estratto</div><div class="big">${last||"—"}</div>${sim?`<div class="lora" style="font-size:22px">${esc(sim[0])}</div><div class="t2">${esc(sim[1])}</div>`:""}<div class="ch">${dr.slice(-6).reverse().map(n=>`<i>${n}</i>`).join("")}</div></div>`;

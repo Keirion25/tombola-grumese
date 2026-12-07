@@ -37,3 +37,5 @@ export const prizeTxt=(S,i)=>{const w=S.g?.prizes?.[i]?.w;if(!w)return"Libero";c
 export const applyTheme=()=>{const t=localStorage.getItem("tg:theme");document.documentElement.dataset.theme=t&&t!="auto"?t:""};applyTheme();
 if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 let wl;const lock=async()=>{try{wl=await navigator.wakeLock?.request("screen")}catch{}};lock();document.addEventListener("visibilitychange",()=>{if(!document.hidden)lock()});
+export function playBall(n,done){let e=$("#ball");if(!e){e=document.createElement("div");e.id="ball";e.setAttribute("aria-hidden","true");e.innerHTML='<div class="bl"><span></span></div>';document.body.append(e)}
+e.querySelector("span").textContent=n;e.className="";void e.offsetWidth;e.className="on";setTimeout(()=>{done();e.className="off"},2700);setTimeout(()=>{e.className=""},3100)}
