@@ -31,9 +31,10 @@ export const pIcon=(i,sz=26)=>`<svg width="${sz}" height="${sz}" viewBox="0 0 32
 export const badges=(S,u)=>'<span style="display:inline-flex;gap:3px">'+PREMI.map((_,i)=>S.g?.prizes?.[i]?.w?.[u]?pIcon(i):"").join("")+"</span>";
 export const DEF=[5,10,15,20,50],eur=x=>x.toFixed(2).replace(".",",")+" €";
 export const perc=S=>{const p=arr(S.cfg?.perc).map(Number);return p.length==5?p:DEF};
-export function money(S){const nc=Object.values(S.players||{}).reduce((a,p)=>a+(p.type=="paper"?+p.n||0:arr(p.cards).length),0),mp=(S.g?.price||0)*nc;return{nc,mp,tot:perc(S).map(x=>mp*x/100)}}
-export const share=(S,i)=>{const n=Object.keys(S.g?.prizes?.[i]?.w||{}).length;return n?Math.floor(money(S).tot[i]*100/n)/100:0};
-export const prizeTxt=(S,i)=>{const w=S.g?.prizes?.[i]?.w;if(!w)return"Libero";const n=Object.keys(w).length;return"Assegnato a "+esc(names(S,i))+" · "+eur(share(S,i))+(n>1?" a testa":"")};
+export function money(S){const nc=Object.values(S.players||{}).reduce((a,p)=>a+(p.type=="paper"?+p.n||0:arr(p.cards).length),0),u=Math.round((+S.g?.price||0)*nc*20),ex=perc(S).map(x=>u*x/100),b=ex.map(Math.floor);let r=u-b.reduce((a,x)=>a+x,0);ex.map((x,i)=>[x-b[i],i]).sort((a,c)=>c[0]-a[0]||c[1]-a[1]).slice(0,Math.max(0,r)).forEach(([,i])=>b[i]++);return{nc,mp:u/20,tot:b.map(x=>x/20),units:b}}
+export const share=(S,i)=>{const n=Object.keys(S.g?.prizes?.[i]?.w||{}).length;return n?Math.floor(money(S).units[i]/n)/20:0};
+export const rest=(S,i)=>{const n=Object.keys(S.g?.prizes?.[i]?.w||{}).length,u=money(S).units[i];return n?(u-n*Math.floor(u/n))/20:0};
+export const prizeTxt=(S,i,h)=>{const w=S.g?.prizes?.[i]?.w;if(!w)return"Libero";const n=Object.keys(w).length,r=rest(S,i);return"Assegnato a "+esc(names(S,i))+" · "+eur(share(S,i))+(n>1?" a testa":"")+(h&&r>0?" · resto "+eur(r):"")};
 export const applyTheme=()=>{const t=localStorage.getItem("tg:theme");document.documentElement.dataset.theme=t&&t!="auto"?t:""};applyTheme();
 if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 let wl;const lock=async()=>{try{wl=await navigator.wakeLock?.request("screen")}catch{}};lock();document.addEventListener("visibilitychange",()=>{if(!document.hidden)lock()});

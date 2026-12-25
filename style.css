@@ -38,3 +38,8 @@ dialog::backdrop{background:#0008}
 .bl{width:min(46vmin,360px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff6e8 0,#F7EDE3 38%,#E4CCAA 100%);border:clamp(8px,2vmin,18px) solid #B75D3B;box-shadow:0 20px 60px #0007,inset 0 -12px 30px #b75d3b33;display:flex;align-items:center;justify-content:center;font:800 min(22vmin,170px) Lora,serif;color:#B75D3B}
 #ball.on .bl{animation:spin 1.8s cubic-bezier(.1,.75,.2,1) forwards}
 @keyframes spin{from{transform:translateY(-55vh) scale(.35) rotate(0)}to{transform:translateY(0) scale(1) rotate(1440deg)}}
+#win{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) scale(.8);z-index:60;pointer-events:none;opacity:0;background:var(--sf);border:3px solid #C78E41;border-radius:20px;padding:24px 40px;text-align:center;box-shadow:0 20px 60px #0007;display:flex;flex-direction:column;align-items:center;gap:6px;width:min(88vw,460px)}
+#win.on{opacity:1;transform:translate(-50%,-50%) scale(1);transition:opacity .35s,transform .5s cubic-bezier(.2,1.4,.4,1)}
+#win.off{opacity:0;transform:translate(-50%,-50%) scale(.95);transition:opacity .4s,transform .4s}
+.wt{font:800 28px Lora,serif;color:#B75D3B;letter-spacing:2px}.wn{font:700 clamp(28px,5vw,56px) Lora,serif;color:var(--tx);overflow-wrap:anywhere}.wa{font:800 clamp(24px,4vw,44px) 'Nunito Sans',sans-serif;color:var(--ok)}
+@media(prefers-reduced-motion:reduce){#win,#win.on,#win.off{transition:none}}
