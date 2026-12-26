@@ -15,10 +15,10 @@ uid=ex?ex[0]:"u"+Date.now().toString(36)+rnd(1000);room=c;if(!ex)await set(R(`ro
 localStorage.setItem("tg:room",c);localStorage.setItem("tg:uid",uid);start()};
 if(room&&uid&&localStorage.getItem("tg:room")==room)start();
 function start(){$("#join").hidden=true;$("#app").hidden=false;$("#rc").textContent=room;
-onValue(R(".info/connected"),s=>{if(s.val()){const p=R(`rooms/${room}/players/${uid}/on`);set(p,true);onDisconnect(p).set(false)}});
-onValue(R("rooms/"+room),s=>{S=s.val();if(!S||S.closed||!S.players?.[uid]){localStorage.removeItem("tg:room");$("#nv").hidden=true;$("#view").innerHTML='<div class="k"><h2>La serata è finita</h2><p>Grazie per aver giocato! Per giocare ancora scansiona un nuovo codice.</p></div>';return}
+onValue(R(".info/connected"),s=>{if(s.val()&&!gone){const p=R(`rooms/${room}/players/${uid}/on`);set(p,true);onDisconnect(p).set(false)}});
+onValue(R("rooms/"+room),s=>{S=s.val();if(!S||S.closed||!S.players?.[uid]){const kicked=S&&!S.closed;gone=true;onDisconnect(R(`rooms/${room}/players/${uid}/on`)).cancel();localStorage.removeItem("tg:room");$("#nv").hidden=true;$("#view").innerHTML=kicked?`<div class="k"><h2>Sei stato rimosso</h2><p>Il Tombolone ti ha tolto dalla Tavolata. Se è un errore, rientra con lo stesso codice e il tuo nickname.</p><button class="p" onclick="location.href=location.pathname+'?c=${room}'">Torna all'accesso</button></div>`:'<div class="k"><h2>La serata è finita</h2><p>Grazie per aver giocato! Per giocare ancora scansiona un nuovo codice.</p></div>';return}
 if(tab=="prof"&&document.activeElement.id=="pnm")return;snap()})}
-let Sd=null,busy=false;const calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
+let Sd=null,busy=false,gone=false;const calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
 function snap(){if(busy)return;const a=arr(Sd?.g?.drawn).length,b=arr(S.g.drawn).length;
 if(Sd&&!calm&&b==a+1&&S.g.phase!="lobby"){busy=true;playBall(arr(S.g.drawn).at(-1),()=>{busy=false;Sd=S;render()})}else{Sd=S;render()}}
 const cardMan=(i,c)=>{const k=new Set((c.k||"").split(",").filter(Boolean).map(Number));return'<div class="g9 man">'+parse(c.c).map(n=>!n?"<i></i>":`<i data-a="mk" data-i="${i}" data-n="${n}" class="${k.has(n)?"m":"n"}">${n}</i>`).join("")+"</div>"};
