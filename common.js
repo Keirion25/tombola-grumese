@@ -10,7 +10,9 @@ export const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":
 export const parse=s=>s.split(",").map(Number);
 export const code=()=>{const a="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";return Array.from({length:5},()=>a[rnd(a.length)]).join("")};
 export function genCard(){for(;;){const k=Array(9).fill(1);for(let r=6;r;){const c=rnd(9);if(k[c]<3){k[c]++;r--}}
-const pos=k.map(n=>[0,1,2].sort(()=>Math.random()-.5).slice(0,n).sort());const rc=[0,0,0];pos.forEach(s=>s.forEach(r=>rc[r]++));if(rc.some(x=>x!=5))continue;
+const sh=()=>{const a=[0,1,2];for(let i=2;i;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const pos=k.map(n=>sh().slice(0,n).sort());const rc=[0,0,0];pos.forEach(s=>s.forEach(r=>rc[r]++));if(rc.some(x=>x!=5))continue;
+if([0,1,2].some(r=>{let run=0,mx=0;pos.forEach(s=>{if(s.includes(r)){run++;mx=Math.max(mx,run)}else run=0});return mx>3}))continue;
 const a=Array(27).fill(0);pos.forEach((s,c)=>{const lo=c?c*10:1,hi=c==8?90:c*10+9,p=[];while(p.length<s.length){const n=lo+rnd(hi-lo+1);if(!p.includes(n))p.push(n)}p.sort((x,y)=>x-y);s.forEach((r,i)=>a[r*9+c]=p[i])});return a.join(",")}}
 export const rc=(card,dr)=>{const a=parse(card);return[0,1,2].map(r=>a.slice(r*9,r*9+9).filter(n=>n&&dr.has(n)).length)};
 export const cardHtml=(c,dr,last)=>'<div class="g9">'+parse(c).map(n=>!n?'<i></i>':`<i class="${n==last?"u":dr.has(n)?"m":"n"}">${n}</i>`).join("")+"</div>";
@@ -44,3 +46,4 @@ export function reach(card,dr){const a=parse(card),pos={};a.forEach((n,k)=>{if(n
 dr.forEach((n,k)=>{if(pos[n]==null)return;c[pos[n]]++;t++;const m=Math.max(...c);for(let i=0;i<4;i++)if(m>=i+2&&r[i]>k)r[i]=k;if(t==15&&r[4]>k)r[4]=k});return r}
 export function levels(S,dr,uid){const all=Object.values(S.players||{}).filter(p=>p.type!="paper").flatMap(p=>arr(p.cards).map(c=>reach(c.c,dr))),f=[0,1,2,3,4].map(i=>Math.min(1e9,...all.map(r=>r[i])));
 return arr(S.players?.[uid]?.cards).map(c=>{const r=reach(c.c,dr);return[0,1,2,3,4].map(i=>r[i]>=1e9?0:(S.g?.prizes?.[i]?.w?.[uid]&&r[i]==f[i]?1:2))})}
+export const rs=n=>{const a=new Uint32Array(1),lim=Math.floor(4294967296/n)*n;do crypto.getRandomValues(a);while(a[0]>=lim);return a[0]%n};
