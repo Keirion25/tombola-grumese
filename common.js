@@ -40,3 +40,7 @@ if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch((
 let wl;const lock=async()=>{try{wl=await navigator.wakeLock?.request("screen")}catch{}};lock();document.addEventListener("visibilitychange",()=>{if(!document.hidden)lock()});
 export function playBall(n,done){let e=$("#ball");if(!e){e=document.createElement("div");e.id="ball";e.setAttribute("aria-hidden","true");e.innerHTML='<div class="bl"><span></span></div>';document.body.append(e)}
 e.querySelector("span").textContent=n;e.className="";void e.offsetWidth;e.className="on";setTimeout(()=>{done();e.className="off"},2700);setTimeout(()=>{e.className=""},3100)}
+export function reach(card,dr){const a=parse(card),pos={};a.forEach((n,k)=>{if(n)pos[n]=Math.floor(k/9)});const c=[0,0,0],r=[1e9,1e9,1e9,1e9,1e9];let t=0;
+dr.forEach((n,k)=>{if(pos[n]==null)return;c[pos[n]]++;t++;const m=Math.max(...c);for(let i=0;i<4;i++)if(m>=i+2&&r[i]>k)r[i]=k;if(t==15&&r[4]>k)r[4]=k});return r}
+export function levels(S,dr,uid){const all=Object.values(S.players||{}).filter(p=>p.type!="paper").flatMap(p=>arr(p.cards).map(c=>reach(c.c,dr))),f=[0,1,2,3,4].map(i=>Math.min(1e9,...all.map(r=>r[i])));
+return arr(S.players?.[uid]?.cards).map(c=>{const r=reach(c.c,dr);return[0,1,2,3,4].map(i=>r[i]>=1e9?0:(S.g?.prizes?.[i]?.w?.[uid]&&r[i]==f[i]?1:2))})}

@@ -43,3 +43,10 @@ dialog::backdrop{background:#0008}
 #win.off{opacity:0;transform:translate(-50%,-50%) scale(.95);transition:opacity .4s,transform .4s}
 .wt{font:800 28px Lora,serif;color:#B75D3B;letter-spacing:2px}.wn{font:700 clamp(28px,5vw,56px) Lora,serif;color:var(--tx);overflow-wrap:anywhere}.wa{font:800 clamp(24px,4vw,44px) 'Nunito Sans',sans-serif;color:var(--ok)}
 @media(prefers-reduced-motion:reduce){#win,#win.on,#win.off{transition:none}}
+.off{opacity:.38;filter:grayscale(.7)}.row span svg{display:block}.row>span{display:inline-flex}
+.win{position:relative;border-color:#C78E41!important;animation:glow 1.1s ease-in-out 4}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 #C78E4100}50%{box-shadow:0 0 18px 4px #C78E41aa}}
+.sp{position:absolute;color:#C78E41;font-size:16px;line-height:1;pointer-events:none;opacity:0;animation:tw 1.1s ease-in-out 4}
+.sp:nth-of-type(1){top:-6px;left:12%}.sp:nth-of-type(2){top:-8px;right:18%;animation-delay:.3s}.sp:nth-of-type(3){bottom:-6px;left:30%;animation-delay:.6s}.sp:nth-of-type(4){bottom:-8px;right:10%;animation-delay:.2s}.sp:nth-of-type(5){top:40%;left:-7px;animation-delay:.5s}.sp:nth-of-type(6){top:55%;right:-7px;animation-delay:.8s}
+@keyframes tw{0%,100%{opacity:0;transform:scale(.4) rotate(0)}50%{opacity:1;transform:scale(1.25) rotate(40deg)}}
+@media(prefers-reduced-motion:reduce){.win,.sp{animation:none}.win{box-shadow:0 0 14px 3px #C78E41aa}.sp{display:none}}
