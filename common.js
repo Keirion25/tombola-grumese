@@ -2,7 +2,7 @@ import{initializeApp}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-ap
 import*as D from"https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
 const app=initializeApp({apiKey:"AIzaSyBAnLM5XWROVjtUsFkhBnmjffsbq6DnDOY",authDomain:"tombola-grumese-6863a.firebaseapp.com",databaseURL:"https://tombola-grumese-6863a-default-rtdb.europe-west1.firebasedatabase.app",projectId:"tombola-grumese-6863a",storageBucket:"tombola-grumese-6863a.firebasestorage.app",messagingSenderId:"855610976108",appId:"1:855610976108:web:faee9d77b6288a2c66b549"});
 const db=D.getDatabase(app);
-export const R=p=>D.ref(db,p),{set,update,onValue,get,onDisconnect}=D;
+export const R=p=>D.ref(db,p),{set,update,onValue,get,onDisconnect,push,onChildAdded}=D;
 export const $=s=>document.querySelector(s),rnd=n=>Math.floor(Math.random()*n);
 export const arr=x=>Array.isArray(x)?x.filter(v=>v!=null):Object.values(x||{});
 export const PREMI=["Ambo","Terna","Quaterna","Cinquina","Tombola"],BADGE=["2","3","4","5","★"];

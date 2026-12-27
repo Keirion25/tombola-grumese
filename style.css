@@ -50,3 +50,10 @@ dialog::backdrop{background:#0008}
 .sp:nth-of-type(1){top:-6px;left:12%}.sp:nth-of-type(2){top:-8px;right:18%;animation-delay:.3s}.sp:nth-of-type(3){bottom:-6px;left:30%;animation-delay:.6s}.sp:nth-of-type(4){bottom:-8px;right:10%;animation-delay:.2s}.sp:nth-of-type(5){top:40%;left:-7px;animation-delay:.5s}.sp:nth-of-type(6){top:55%;right:-7px;animation-delay:.8s}
 @keyframes tw{0%,100%{opacity:0;transform:scale(.4) rotate(0)}50%{opacity:1;transform:scale(1.25) rotate(40deg)}}
 @media(prefers-reduced-motion:reduce){.win,.sp{animation:none}.win{box-shadow:0 0 14px 3px #C78E41aa}.sp{display:none}}
+#nv button{font-size:14px;padding:0 4px}
+#ts{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:#26312E;color:#F7EDE3;padding:10px 18px;border-radius:999px;z-index:80;opacity:0;pointer-events:none;transition:opacity .25s;max-width:90vw;text-align:center;font-size:14px}#ts.on{opacity:1}
+#mg{position:fixed;left:50%;top:40%;z-index:70;pointer-events:none;opacity:0;text-align:center;background:var(--sf);border:3px solid #B75D3B;border-radius:20px;padding:20px 32px;box-shadow:0 20px 60px #0007;width:min(86vw,380px);transform:translate(-50%,-50%) scale(.3)}
+#mg.on{animation:pop 3.4s ease forwards}.me{font-size:96px;line-height:1;animation:shk .5s ease 3}.mt{font:800 32px Lora,serif;color:#B75D3B;overflow-wrap:anywhere}.mf{font-size:14px;color:var(--t2);margin-top:8px}
+@keyframes pop{0%{opacity:0;transform:translate(-50%,-50%) scale(.3) rotate(-8deg)}10%{opacity:1;transform:translate(-50%,-50%) scale(1.15) rotate(3deg)}18%{transform:translate(-50%,-50%) scale(1) rotate(0)}86%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(.9)}}
+@keyframes shk{0%,100%{transform:rotate(0)}25%{transform:rotate(-12deg)}75%{transform:rotate(12deg)}}
+@media(prefers-reduced-motion:reduce){#mg.on{animation:none;opacity:1;transform:translate(-50%,-50%)}.me{animation:none}}
