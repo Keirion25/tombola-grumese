@@ -33,7 +33,7 @@ export const pIcon=(i,sz=26)=>`<svg width="${sz}" height="${sz}" viewBox="0 0 32
 export const badges=(S,u)=>'<span style="display:inline-flex;gap:3px">'+PREMI.map((_,i)=>S.g?.prizes?.[i]?.w?.[u]?pIcon(i):"").join("")+"</span>";
 export const DEF=[5,10,15,20,50],eur=x=>x.toFixed(2).replace(".",",")+" €";
 export const perc=S=>{const p=arr(S.cfg?.perc).map(Number);return p.length==5?p:DEF};
-export function money(S){const nc=Object.values(S.players||{}).reduce((a,p)=>a+(p.type=="paper"?+p.n||0:arr(p.cards).length),0),u=Math.round((+S.g?.price||0)*nc*20),ex=perc(S).map(x=>u*x/100),b=ex.map(Math.floor);let r=u-b.reduce((a,x)=>a+x,0);ex.map((x,i)=>[x-b[i],i]).sort((a,c)=>c[0]-a[0]||c[1]-a[1]).slice(0,Math.max(0,r)).forEach(([,i])=>b[i]++);return{nc,mp:u/20,tot:b.map(x=>x/20),units:b}}
+export function money(S){const nc=Object.values(S.players||{}).reduce((a,p)=>a+(p.type=="paper"?Math.max(+p.n||0,arr(p.cards).length):arr(p.cards).length),0),u=Math.round((+S.g?.price||0)*nc*20),ex=perc(S).map(x=>u*x/100),b=ex.map(Math.floor);let r=u-b.reduce((a,x)=>a+x,0);ex.map((x,i)=>[x-b[i],i]).sort((a,c)=>c[0]-a[0]||c[1]-a[1]).slice(0,Math.max(0,r)).forEach(([,i])=>b[i]++);return{nc,mp:u/20,tot:b.map(x=>x/20),units:b}}
 export const share=(S,i)=>{const n=Object.keys(S.g?.prizes?.[i]?.w||{}).length;return n?Math.floor(money(S).units[i]/n)/20:0};
 export const rest=(S,i)=>{const n=Object.keys(S.g?.prizes?.[i]?.w||{}).length,u=money(S).units[i];return n?(u-n*Math.floor(u/n))/20:0};
 export const prizeTxt=(S,i,h)=>{const w=S.g?.prizes?.[i]?.w;if(!w)return"Libero";const n=Object.keys(w).length,r=rest(S,i);return"Assegnato a "+esc(names(S,i))+" · "+eur(share(S,i))+(n>1?" a testa":"")+(h&&r>0?" · resto "+eur(r):"")};
@@ -44,6 +44,10 @@ export function playBall(n,done){let e=$("#ball");if(!e){e=document.createElemen
 e.querySelector("span").textContent=n;e.className="";void e.offsetWidth;e.className="on";setTimeout(()=>{done();e.className="off"},2700);setTimeout(()=>{e.className=""},3100)}
 export function reach(card,dr){const a=parse(card),pos={};a.forEach((n,k)=>{if(n)pos[n]=Math.floor(k/9)});const c=[0,0,0],r=[1e9,1e9,1e9,1e9,1e9];let t=0;
 dr.forEach((n,k)=>{if(pos[n]==null)return;c[pos[n]]++;t++;const m=Math.max(...c);for(let i=0;i<4;i++)if(m>=i+2&&r[i]>k)r[i]=k;if(t==15&&r[4]>k)r[4]=k});return r}
-export function levels(S,dr,uid){const all=Object.values(S.players||{}).filter(p=>p.type!="paper").flatMap(p=>arr(p.cards).map(c=>reach(c.c,dr))),f=[0,1,2,3,4].map(i=>Math.min(1e9,...all.map(r=>r[i])));
+export function levels(S,dr,uid){const all=Object.values(S.players||{}).flatMap(p=>arr(p.cards).map(c=>reach(c.c,dr))),f=[0,1,2,3,4].map(i=>Math.min(1e9,...all.map(r=>r[i])));
 return arr(S.players?.[uid]?.cards).map(c=>{const r=reach(c.c,dr);return[0,1,2,3,4].map(i=>r[i]>=1e9?0:(S.g?.prizes?.[i]?.w?.[uid]&&r[i]==f[i]?1:2))})}
 export const rs=n=>{const a=new Uint32Array(1),lim=Math.floor(4294967296/n)*n;do crypto.getRandomValues(a);while(a[0]>=lim);return a[0]%n};
+export function checkCard(v){const bad=new Set(),rows=[0,0,0],seen=new Set(),g=Array(27).fill(0),err=[];
+v.forEach((s,k)=>{s=String(s).trim();if(!s)return;const r=Math.floor(k/9),c=k%9,n=+s,lo=c?c*10:1,hi=c==8?90:c*10+9;if(!Number.isInteger(n)||n<lo||n>hi){bad.add(k);return}if(seen.has(n)){bad.add(k);err.push("Il "+n+" è ripetuto.");return}seen.add(n);rows[r]++;g[k]=n});
+for(let c=0;c<9;c++){let prev=0;for(let r=0;r<3;r++){const n=g[r*9+c];if(!n)continue;if(n<prev){bad.add(r*9+c);err.push("Colonna "+(c+1)+": i numeri devono crescere dall'alto in basso.")}prev=Math.max(prev,n)}}
+return{ok:!bad.size&&rows.every(x=>x==5),rows,tot:rows[0]+rows[1]+rows[2],bad,g,err:[...new Set(err)]}}
