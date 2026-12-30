@@ -56,3 +56,19 @@ PREMI.forEach((_,i)=>{const w=g.prizes?.[i]?.w;if(!w)return;for(const u of Objec
 const w4=g.prizes?.[4]?.w;if(g.phase=="ended"&&w4&&Object.keys(w4).every(u=>up["prizes/4/w/"+u]===null))up.phase="playing";return{last:dr.at(-1),up}}
 export function watchConn(){let t;onValue(R(".info/connected"),s=>{clearTimeout(t);const e=document.getElementById("cn");if(s.val()){if(e)e.className="";return}t=setTimeout(()=>{let b=document.getElementById("cn");if(!b){b=document.createElement("div");b.id="cn";b.setAttribute("role","alert");b.textContent="Connessione persa: sto riprovando…";document.body.append(b)}void b.offsetWidth;b.className="on"},3000)})}
 watchConn();
+export const crown='<svg width="18" height="18" viewBox="0 0 24 24" fill="#C78E41" role="img" aria-label="Tombolone" style="vertical-align:-3px"><title>Tombolone</title><path d="M3 18h18l1-11-5 4-5-7-5 7-5-4z"/></svg>';
+export function archive(S){const g=S.g,pr={};PREMI.forEach((_,i)=>{const w=Object.keys(g.prizes?.[i]?.w||{});if(w.length)pr[i]={n:w.map(u=>S.players?.[u]?.name||"?"),a:share(S,i)}});
+const pl=Object.values(S.players||{}).filter(p=>p&&p.name).map(p=>({n:p.name,c:p.type=="paper"?Math.max(+p.n||0,arr(p.cards).length):arr(p.cards).length}));return{n:g.n||1,drawn:arr(g.drawn).length,mp:money(S).mp,pr,pl}}
+export function recap(S){const gm=arr(S.log).map(x=>({...x})).sort((a,b)=>a.n-b.n),g=S.g;if(g&&arr(g.drawn).length){const a=archive(S);a.live=g.phase!="ended";gm.push(a)}
+const st={},get=n=>st[n]||(st[n]={name:n,wins:0,eur:0,cards:0});
+gm.forEach(x=>{arr(x.pl).forEach(p=>{get(p.n).cards+=+p.c||0});PREMI.forEach((_,i)=>{const pz=x.pr?.[i];if(pz)arr(pz.n).forEach(nm=>{const s=get(nm);s.wins++;s.eur+=+pz.a||0})})});
+const rows=Object.values(st).sort((a,b)=>b.eur-a.eur||b.wins-a.wins||a.name.localeCompare(b.name)),win=rows.filter(r=>r.wins>0),lost=rows.filter(r=>!r.wins&&r.cards>0).sort((a,b)=>b.cards-a.cards);
+return{gm,rows,king:win[0]||null,lucky:[...win].sort((a,b)=>b.wins-a.wins||b.eur-a.eur)[0]||null,unlucky:lost[0]||null,drawn:gm.reduce((a,x)=>a+x.drawn,0),mp:gm.reduce((a,x)=>a+(+x.mp||0),0)}}
+export function recapHtml(S){const r=recap(S);if(!r.gm.length)return'<p class="t2">Nessuna partita giocata per ora.</p>';
+const T=(e,t,n,s)=>n?`<div class="k" style="margin-top:8px;padding:10px 14px"><b>${e} ${t}</b>: ${esc(n.name)} <span class="t2">${s}</span></div>`:"";
+return`<p class="t2">${r.gm.length} partit${r.gm.length==1?"a":"e"} · ${r.drawn} numeri estratti · ${eur(r.mp)} di montepremi</p>`
++T("🏆","Il re della serata",r.king,r.king?`${eur(r.king.eur)} in ${r.king.wins} premi`:"")
++T("🍀","Il più fortunato",r.lucky&&r.king&&r.lucky.name!=r.king.name?r.lucky:null,r.lucky?`${r.lucky.wins} premi`:"")
++T("😅","Il più sfortunato",r.unlucky,r.unlucky?`${r.unlucky.cards} cartelle e nessun premio`:"")
++(r.rows.length?'<div class="lb" style="margin-top:16px">Classifica</div>'+r.rows.map(x=>`<div class="row"><b style="flex:1;min-width:0">${esc(x.name)}</b><span class="t2">${x.wins} premi · ${eur(x.eur)}</span></div>`).join(""):"")
++'<div class="lb" style="margin-top:16px">Partite</div>'+r.gm.map(x=>`<div class="k" style="margin-top:8px;padding:10px 14px"><b>Partita ${x.n}</b>${x.live?" (in corso)":""} <span class="t2">· ${x.drawn} numeri · ${eur(+x.mp||0)}</span>${PREMI.map((p,i)=>x.pr?.[i]?`<div class="t2" style="margin-top:2px">${p}: ${esc(arr(x.pr[i].n).join(", "))} · ${eur(+x.pr[i].a||0)}${arr(x.pr[i].n).length>1?" a testa":""}</div>`:"").join("")}</div>`).join("")}
