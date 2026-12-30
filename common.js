@@ -51,3 +51,8 @@ export function checkCard(v){const bad=new Set(),rows=[0,0,0],seen=new Set(),g=A
 v.forEach((s,k)=>{s=String(s).trim();if(!s)return;const r=Math.floor(k/9),c=k%9,n=+s,lo=c?c*10:1,hi=c==8?90:c*10+9;if(!Number.isInteger(n)||n<lo||n>hi){bad.add(k);return}if(seen.has(n)){bad.add(k);err.push("Il "+n+" è ripetuto.");return}seen.add(n);rows[r]++;g[k]=n});
 for(let c=0;c<9;c++){let prev=0;for(let r=0;r<3;r++){const n=g[r*9+c];if(!n)continue;if(n<prev){bad.add(r*9+c);err.push("Colonna "+(c+1)+": i numeri devono crescere dall'alto in basso.")}prev=Math.max(prev,n)}}
 return{ok:!bad.size&&rows.every(x=>x==5),rows,tot:rows[0]+rows[1]+rows[2],bad,g,err:[...new Set(err)]}}
+export function undoPlan(S){const g=S.g,dr=arr(g.drawn);if(!dr.length)return null;const nd=dr.slice(0,-1),before=new Set(nd),now=new Set(dr),up={drawn:nd.length?nd:null},lv=(c,ds,i)=>{const k=rc(c,ds);return i<4?Math.max(...k)>=i+2:k[0]+k[1]+k[2]==15};
+PREMI.forEach((_,i)=>{const w=g.prizes?.[i]?.w;if(!w)return;for(const u of Object.keys(w)){const cs=arr(S.players?.[u]?.cards);if(cs.length&&cs.some(c=>lv(c.c,now,i))&&!cs.some(c=>lv(c.c,before,i))){up["prizes/"+i+"/w/"+u]=null;up["pay/"+i+"_"+u]=null}}});
+const w4=g.prizes?.[4]?.w;if(g.phase=="ended"&&w4&&Object.keys(w4).every(u=>up["prizes/4/w/"+u]===null))up.phase="playing";return{last:dr.at(-1),up}}
+export function watchConn(){let t;onValue(R(".info/connected"),s=>{clearTimeout(t);const e=document.getElementById("cn");if(s.val()){if(e)e.className="";return}t=setTimeout(()=>{let b=document.getElementById("cn");if(!b){b=document.createElement("div");b.id="cn";b.setAttribute("role","alert");b.textContent="Connessione persa: sto riprovando…";document.body.append(b)}void b.offsetWidth;b.className="on"},3000)})}
+watchConn();

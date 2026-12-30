@@ -57,3 +57,5 @@ dialog::backdrop{background:#0008}
 @keyframes pop{0%{opacity:0;transform:translate(-50%,-50%) scale(.3) rotate(-8deg)}10%{opacity:1;transform:translate(-50%,-50%) scale(1.15) rotate(3deg)}18%{transform:translate(-50%,-50%) scale(1) rotate(0)}86%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(.9)}}
 @keyframes shk{0%,100%{transform:rotate(0)}25%{transform:rotate(-12deg)}75%{transform:rotate(12deg)}}
 @media(prefers-reduced-motion:reduce){#mg.on{animation:none;opacity:1;transform:translate(-50%,-50%)}.me{animation:none}}
+.nh i:first-child{background:var(--s2)!important;border:0!important}
+#cn{position:fixed;top:0;left:0;right:0;background:#B75D3B;color:#fff;text-align:center;padding:8px;font-weight:700;z-index:90;transform:translateY(-100%);transition:transform .3s}#cn.on{transform:none}
