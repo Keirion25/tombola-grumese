@@ -67,8 +67,8 @@ return{gm,rows,king:win[0]||null,lucky:[...win].sort((a,b)=>b.wins-a.wins||b.eur
 export function recapHtml(S){const r=recap(S);if(!r.gm.length)return'<p class="t2">Nessuna partita giocata per ora.</p>';
 const T=(e,t,n,s)=>n?`<div class="k" style="margin-top:8px;padding:10px 14px"><b>${e} ${t}</b>: ${esc(n.name)} <span class="t2">${s}</span></div>`:"";
 return`<p class="t2">${r.gm.length} partit${r.gm.length==1?"a":"e"} · ${r.drawn} numeri estratti · ${eur(r.mp)} di montepremi</p>`
-+T("🏆","Il re della serata",r.king,r.king?`${eur(r.king.eur)} in ${r.king.wins} premi`:"")
-+T("🍀","Il più fortunato",r.lucky&&r.king&&r.lucky.name!=r.king.name?r.lucky:null,r.lucky?`${r.lucky.wins} premi`:"")
++T("🏆","Il re della serata",r.king,r.king?`${eur(r.king.eur)} in ${r.king.wins} ${r.king.wins==1?"premio":"premi"}`:"")
++T("🍀","Il più fortunato",r.lucky&&r.king&&r.lucky.name!=r.king.name?r.lucky:null,r.lucky?`${r.lucky.wins} ${r.lucky.wins==1?"premio":"premi"}`:"")
 +T("😅","Il più sfortunato",r.unlucky,r.unlucky?`${r.unlucky.cards} cartelle e nessun premio`:"")
-+(r.rows.length?'<div class="lb" style="margin-top:16px">Classifica</div>'+r.rows.map(x=>`<div class="row"><b style="flex:1;min-width:0">${esc(x.name)}</b><span class="t2">${x.wins} premi · ${eur(x.eur)}</span></div>`).join(""):"")
++(r.rows.length?'<div class="lb" style="margin-top:16px">Classifica</div>'+r.rows.map(x=>`<div class="row"><b style="flex:1;min-width:0">${esc(x.name)}</b><span class="t2">${x.wins} ${x.wins==1?"premio":"premi"} · ${eur(x.eur)}</span></div>`).join(""):"")
 +'<div class="lb" style="margin-top:16px">Partite</div>'+r.gm.map(x=>`<div class="k" style="margin-top:8px;padding:10px 14px"><b>Partita ${x.n}</b>${x.live?" (in corso)":""} <span class="t2">· ${x.drawn} numeri · ${eur(+x.mp||0)}</span>${PREMI.map((p,i)=>x.pr?.[i]?`<div class="t2" style="margin-top:2px">${p}: ${esc(arr(x.pr[i].n).join(", "))} · ${eur(+x.pr[i].a||0)}${arr(x.pr[i].n).length>1?" a testa":""}</div>`:"").join("")}</div>`).join("")}
